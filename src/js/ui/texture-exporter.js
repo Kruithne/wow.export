@@ -108,6 +108,9 @@ const exportFiles = async (files, isLocal = false, exportID = -1, isMPQ = false)
 			return;
 			
 		const { fileName, fileDataID } = getFileInfoPair(fileEntry);
+
+		// declared outside the try so the catch block can mark the failed file
+		let markFileName = fileName;
 		
 		try {
 			let exportFileName = fileName;
@@ -121,7 +124,7 @@ const exportFiles = async (files, isLocal = false, exportID = -1, isMPQ = false)
 			}
 			
 			let exportPath = isLocal ? fileName : ExportHelper.getExportPath(exportFileName);
-			let markFileName = exportFileName;
+			markFileName = exportFileName;
 			if (format === 'WEBP') {
 				exportPath = ExportHelper.replaceExtension(exportPath, '.webp');
 				markFileName = ExportHelper.replaceExtension(exportFileName, '.webp');
