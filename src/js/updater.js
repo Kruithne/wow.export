@@ -149,12 +149,15 @@ const launchUpdater = async () => {
 		// Launch the updater application.
 		const child = cp.spawn(helperApp, [process.pid], { detached: true, stdio: 'ignore' });
 
-		child.on('error', (err) => {
-			log.write('ERROR: Failed to spawn updater: %s', err.message);
-			throw err;
+		// wait for the spawn to succeed or fail so a missing helper does not exit the app
+		await new Promise((resolve, reject) => {
+			child.once('spawn', resolve);
+			child.once('error', (err) => {
+				log.write('ERROR: Failed to spawn updater: %s', err.message);
+				reject(err);
+			});
 		});
 
-		await new Promise(resolve => setTimeout(resolve, 100));
 		log.write('Updater spawned successfully (PID: %d), detaching...', child.pid);
 
 		child.unref();
