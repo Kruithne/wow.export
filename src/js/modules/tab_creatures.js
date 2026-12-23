@@ -375,10 +375,12 @@ const apply_creature_equipment_models = async (core) => {
 		if (!display?.models || display.models.length === 0)
 			continue;
 
-		// bows held in left hand
+		// bows held in left hand, shields strapped to the forearm
 		let attachment_ids = get_attachment_ids_for_slot(slot_id) || [];
 		if (slot_id === 16 && entry.item_id && DBItems.isItemBow(entry.item_id))
 			attachment_ids = [ATTACHMENT_ID.HAND_LEFT];
+		else if (slot_id === 17 && entry.item_id && DBItems.isItemShield(entry.item_id))
+			attachment_ids = [ATTACHMENT_ID.SHIELD];
 
 		const attachment_model_count = Math.min(display.models.length, attachment_ids.length);
 		const collection_start_index = attachment_model_count;

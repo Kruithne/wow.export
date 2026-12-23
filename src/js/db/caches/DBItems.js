@@ -86,11 +86,19 @@ const is_item_bow = (item_id) => {
 	return item.classID === ITEM_CLASS_WEAPON && item.subclassID === ITEM_SUBCLASS_BOW;
 };
 
+// inventory type 14 = Shield
+const INVENTORY_TYPE_SHIELD = 14;
+
+const is_item_shield = (item_id) => {
+	return items_by_id.get(item_id)?.inventoryType === INVENTORY_TYPE_SHIELD;
+};
+
 module.exports = {
 	initialize: initialize_items,
 	ensureInitialized: ensure_initialized,
 	getItemById: get_item_by_id,
 	getItemSlotId: get_item_slot_id,
 	isInitialized: is_cache_initialized,
-	isItemBow: is_item_bow
+	isItemBow: is_item_bow,
+	isItemShield: is_item_shield
 };
