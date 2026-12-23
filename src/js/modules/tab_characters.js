@@ -668,9 +668,12 @@ async function update_equipment_models(core) {
 
 		// get attachment IDs for this slot (may be empty for body slots)
 		// bows are held in the left hand despite being main-hand items
+		// shields are strapped to the forearm rather than held in the hand
 		let attachment_ids = get_attachment_ids_for_slot(slot_id) || [];
 		if (slot_id === 16 && DBItems.isItemBow(item_id))
 			attachment_ids = [ATTACHMENT_ID.HAND_LEFT];
+		else if (slot_id === 17 && DBItems.isItemShield(item_id))
+			attachment_ids = [ATTACHMENT_ID.SHIELD];
 
 		// split models into attachment vs collection
 		// attachment models: up to attachment_ids.length models get attached
