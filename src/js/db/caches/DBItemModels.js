@@ -91,6 +91,7 @@ const initialize = async () => {
 
 			display_to_data.set(display_id, {
 				modelOptions: model_options,
+				modelSides: { left: row.ModelResourcesID[0] > 0, right: row.ModelResourcesID[1] > 0 },
 				textures: texture_file_data_ids,
 				geosetGroup: geoset_group,
 				attachmentGeosetGroup: attachment_geoset_group
@@ -182,10 +183,20 @@ const get_item_display = (item_id, race_id, gender_index, modifier_id, shoulder_
 		data.modelOptions[0].length === data.modelOptions[1].length &&
 		data.modelOptions[0].every((v, i) => v === data.modelOptions[1][i]);
 
-	if (is_shoulder_style && race_id !== undefined && gender_index !== undefined) {
-		const options = data.modelOptions[0];
-		const candidates = DBComponentModelFileData.getModelsForRaceGenderByPosition(options, race_id, gender_index);
+	// some shoulders are only worn on one side (e.g. Herod's Shoulder)
+	let candidates = null;
+	if ((is_shoulder_style || shoulder_position) && race_id !== undefined && gender_index !== undefined) {
+		const options = [...new Set(data.modelOptions.flat())];
+		candidates = DBComponentModelFileData.getModelsForRaceGenderByPosition(options, race_id, gender_index);
 
+		// no position data: fall back to the standard logic
+		if (!candidates.left && !candidates.right)
+			candidates = null;
+		else if (shoulder_position && !data.modelSides[shoulder_position])
+			candidates[shoulder_position] = null;
+	}
+
+	if (candidates) {
 		if (shoulder_position === 'left') {
 			if (candidates.left)
 				models.push(candidates.left);
